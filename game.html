@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翻花绳 · 指间红绳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3ecdd;
+  --paper-2:#e9dec6;
+  --ink:#2a241f;
+  --ink-soft:rgba(42,36,31,.62);
+  --verm:#c3341f;
+  --verm-deep:#8e1f12;
+  --gold:#c2922e;
+  --disp:'Ma Shan Zheng','Kaiti SC','KaiTi',cursive;
+  --body:'Noto Serif SC','Songti SC',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:var(--body);
+  background:var(--paper);
+  color:var(--ink);
+}
+/* ============ 舞台 ============ */
+#stage{position:fixed;inset:0;background:#1c1713}
+#cam{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;transform:scaleX(-1);
+  filter:saturate(.68) sepia(.14) contrast(.9) brightness(1.04);
+}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,transparent 52%,rgba(46,28,14,.34) 100%);
+  box-shadow:inset 0 0 0 10px rgba(243,236,221,.9), inset 0 0 0 11px rgba(42,36,31,.55), inset 0 0 0 22px rgba(243,236,221,.28);
+}
+.grain{
+  position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .30 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* ============ 竖排题字 ============ */
+#brand{
+  position:absolute;top:34px;left:30px;z-index:5;pointer-events:none;
+  writing-mode:vertical-rl;letter-spacing:.18em;
+  font-family:var(--disp);font-size:52px;line-height:1;
+  color:var(--paper);text-shadow:0 2px 10px rgba(20,10,4,.55);
+}
+#brand .seal{
+  writing-mode:horizontal-tb;display:block;margin-top:18px;margin-left:6px;
+  width:38px;height:38px;background:var(--verm);color:var(--paper);
+  font-size:26px;line-height:40px;text-align:center;border-radius:5px;
+  box-shadow:0 2px 6px rgba(0,0,0,.4), inset 0 0 0 2px rgba(243,236,221,.35);
+}
+/* ============ 关卡卷轴卡 ============ */
+#levelCard{
+  position:absolute;top:30px;right:30px;z-index:5;width:248px;
+  background:linear-gradient(174deg,var(--paper) 0%,var(--paper-2) 100%);
+  border:1px solid var(--ink);border-radius:3px;
+  box-shadow:4px 5px 0 rgba(20,12,6,.35);
+  padding:16px 18px 14px;
+}
+#levelCard::before{
+  content:'';position:absolute;left:10px;right:10px;top:6px;height:1px;background:rgba(42,36,31,.35);
+}
+#levelCard .lv-no{
+  font-family:var(--disp);font-size:15px;color:var(--verm);letter-spacing:.28em;margin-bottom:2px;
+}
+#levelCard .lv-name{font-family:var(--disp);font-size:32px;line-height:1.15;margin-bottom:6px}
+#levelCard .lv-goal{font-size:13px;line-height:1.7;color:var(--ink-soft);min-height:44px}
+#levelCard .lv-bar{height:5px;background:rgba(42,36,31,.16);border-radius:3px;margin-top:10px;overflow:hidden}
+#levelCard .lv-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--verm),#e0552f);transition:width .12s linear}
+#levelCard .lv-skip{
+  display:inline-block;margin-top:9px;font-size:11px;color:var(--ink-soft);
+  cursor:pointer;border-bottom:1px dashed currentColor;user-select:none;
+}
+#levelCard .lv-skip:hover{color:var(--verm)}
+/* ============ 底部 HUD ============ */
+#hud{
+  position:absolute;left:0;right:0;bottom:22px;z-index:5;
+  display:flex;justify-content:center;align-items:center;gap:14px;
+}
+.chip{
+  background:rgba(28,20,12,.62);color:var(--paper);backdrop-filter:blur(3px);
+  border:1px solid rgba(243,236,221,.3);border-radius:3px;
+  padding:8px 15px;font-size:13px;letter-spacing:.1em;
+}
+.chip b{color:#f0a53f;font-weight:600;font-variant-numeric:tabular-nums}
+.btn{
+  font-family:var(--body);font-size:13px;letter-spacing:.2em;cursor:pointer;
+  background:var(--verm);color:var(--paper);border:none;border-radius:3px;
+  padding:9px 18px;box-shadow:0 3px 0 var(--verm-deep);
+  transition:transform .08s, box-shadow .08s;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 0 var(--verm-deep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--verm-deep)}
+.btn.ghost{background:rgba(28,20,12,.62);box-shadow:0 3px 0 rgba(0,0,0,.5);border:1px solid rgba(243,236,221,.35)}
+/* ============ 印章「成」 ============ */
+#stamp{
+  position:absolute;left:50%;top:42%;z-index:8;pointer-events:none;
+  width:130px;height:130px;margin:-65px 0 0 -65px;
+  background:var(--verm);color:var(--paper);border-radius:10px;
+  font-family:var(--disp);font-size:96px;line-height:132px;text-align:center;
+  box-shadow:inset 0 0 0 4px rgba(243,236,221,.5), 0 6px 24px rgba(60,10,0,.5);
+  opacity:0;transform:scale(3) rotate(14deg);
+}
+#stamp.show{animation:stampIn 1.5s cubic-bezier(.2,1.6,.35,1) forwards}
+@keyframes stampIn{
+  0%{opacity:0;transform:scale(3) rotate(14deg)}
+  18%{opacity:.96;transform:scale(1) rotate(-6deg)}
+  70%{opacity:.96;transform:scale(1) rotate(-6deg)}
+  100%{opacity:0;transform:scale(1.05) rotate(-6deg)}
+}
+/* ============ 提示 toast ============ */
+#toast{
+  position:absolute;left:50%;top:9%;transform:translateX(-50%) translateY(-8px);z-index:9;
+  background:rgba(28,20,12,.8);color:var(--paper);border:1px solid rgba(243,236,221,.3);
+  padding:10px 22px;border-radius:3px;font-size:14px;letter-spacing:.12em;
+  opacity:0;transition:opacity .3s, transform .3s;pointer-events:none;max-width:70%;text-align:center;line-height:1.7;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ============ 开场页 ============ */
+#startOverlay{
+  position:fixed;inset:0;z-index:20;background:var(--paper);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  transition:opacity .6s, visibility .6s;
+}
+#startOverlay.hide{opacity:0;visibility:hidden}
+#startOverlay .frame{
+  position:absolute;inset:16px;border:1px solid rgba(42,36,31,.5);pointer-events:none;
+}
+#startOverlay .frame::after{
+  content:'';position:absolute;inset:5px;border:2px solid rgba(195,52,31,.35);
+}
+#startFig{width:min(560px,80vw);margin-bottom:-30px;opacity:.9}
+#startFig path{
+  fill:none;stroke:var(--verm);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:1200;stroke-dashoffset:1200;
+  animation:drawIn 2.2s ease forwards;
+}
+#startFig path:nth-child(2){animation-delay:.25s}
+#startFig path:nth-child(3){animation-delay:.5s}
+#startFig path:nth-child(4){animation-delay:.75s}
+#startFig circle{fill:var(--ink);opacity:0;animation:fadeUp .6s ease 1.4s forwards}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+#startTitle{
+  font-family:var(--disp);font-size:clamp(70px,13vw,128px);line-height:1;
+  color:var(--ink);display:flex;gap:.08em;z-index:1;
+}
+#startTitle span{opacity:0;transform:translateY(26px);animation:fadeUp .8s cubic-bezier(.2,.9,.3,1) forwards}
+#startTitle span:nth-child(1){animation-delay:.15s}
+#startTitle span:nth-child(2){animation-delay:.32s}
+#startTitle span:nth-child(3){animation-delay:.49s;color:var(--verm)}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+#startSub{
+  margin-top:18px;font-size:15px;letter-spacing:.55em;text-indent:.55em;color:var(--ink-soft);
+  opacity:0;animation:fadeUp .8s ease .8s forwards;
+}
+#startDesc{
+  margin-top:26px;font-size:13.5px;line-height:2.1;color:var(--ink-soft);text-align:center;
+  max-width:430px;opacity:0;animation:fadeUp .8s ease 1s forwards;
+}
+#startBtns{display:flex;gap:16px;margin-top:34px;opacity:0;animation:fadeUp .8s ease 1.2s forwards}
+#startBtns .btn{font-size:15px;padding:13px 34px}
+#startBtns .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);box-shadow:0 3px 0 rgba(42,36,31,.8)}
+#startNote{margin-top:20px;font-size:11.5px;color:rgba(42,36,31,.45);opacity:0;animation:fadeUp .8s ease 1.35s forwards}
+/* ============ 通关页 ============ */
+#doneOverlay{
+  position:absolute;inset:0;z-index:15;display:none;
+  flex-direction:column;justify-content:center;align-items:center;
+  background:rgba(28,19,11,.72);backdrop-filter:blur(4px);
+}
+#doneOverlay.show{display:flex}
+#doneOverlay .done-seal{
+  width:150px;height:150px;background:var(--verm);border-radius:12px;
+  font-family:var(--disp);font-size:64px;color:var(--paper);
+  display:flex;justify-content:center;align-items:center;letter-spacing:0;
+  box-shadow:inset 0 0 0 5px rgba(243,236,221,.5), 0 10px 40px rgba(0,0,0,.6);
+  transform:rotate(-5deg);
+}
+#doneOverlay h2{font-family:var(--disp);font-size:56px;color:var(--paper);margin-top:30px;letter-spacing:.15em}
+#doneOverlay p{color:rgba(243,236,221,.75);margin-top:10px;font-size:14px;letter-spacing:.2em}
+#doneOverlay .btn{margin-top:34px;font-size:14px}
+@media (max-width:760px){
+  #brand{font-size:36px;top:20px;left:16px}
+  #levelCard{width:200px;top:16px;right:16px;padding:12px 14px}
+  #levelCard .lv-name{font-size:24px}
+  #hud{flex-wrap:wrap;gap:8px;bottom:12px;padding:0 10px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 开场 ================= -->
+<div id="startOverlay">
+  <div class="frame"></div>
+  <svg id="startFig" viewBox="0 0 600 300">
+    <path d="M62,86 C210,128 390,44 538,86"/>
+    <path d="M62,214 C210,172 390,256 538,214"/>
+    <path d="M62,86 C240,168 360,168 538,214"/>
+    <path d="M62,214 C240,132 360,132 538,86"/>
+    <circle cx="62"  cy="86"  r="5"/><circle cx="62"  cy="214" r="5"/>
+    <circle cx="538" cy="86"  r="5"/><circle cx="538" cy="214" r="5"/>
+  </svg>
+  <div id="startTitle"><span>翻</span><span>花</span><span>绳</span></div>
+  <div id="startSub">指 尖 红 绳 · 古 老 的 游 戏</div>
+  <div id="startDesc">
+    一根红绳，凭空悬于镜中。<br>
+    伸出双手勾住它、撑开它、翻出花样——<br>
+    摄像头会看见你的每一根手指。
+  </div>
+  <div id="startBtns">
+    <button class="btn" id="btnCam">开 启 摄 像 头</button>
+    <button class="btn ghost" id="btnMouse">鼠 标 试 玩</button>
+  </div>
+  <div id="startNote">需要双手入镜 · 浏览器会请求摄像头权限 · 画面不会上传　<a href="index.html" style="color:inherit">‹ 返回花样图谱</a></div>
+</div>
+
+<!-- ================= 舞台 ================= -->
+<div id="stage">
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="cv"></canvas>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <div id="brand">翻花绳<span class="seal">巧</span></div>
+
+  <div id="levelCard">
+    <div class="lv-no" id="lvNo">第 一 关</div>
+    <div class="lv-name" id="lvName">初绽</div>
+    <div class="lv-goal" id="lvGoal">…</div>
+    <div class="lv-bar"><div class="lv-fill" id="lvFill"></div></div>
+    <span class="lv-skip" id="lvSkip">跳过此关 ›</span>
+  </div>
+
+  <div id="hud">
+    <div class="chip">识别 <b id="stHands">0</b> 手</div>
+    <div class="chip">钩绳 <b id="stHook">0</b> 指</div>
+    <div class="chip">交叉 <b id="stCross">0</b> 处</div>
+    <button class="btn ghost" id="btnReset">重置红绳 R</button>
+    <button class="btn" id="btnMode">切换自由模式</button>
+  </div>
+
+  <div id="stamp">成</div>
+  <div id="toast"></div>
+
+  <div id="doneOverlay">
+    <div class="done-seal">大功<br>告成</div>
+    <h2>五关皆通</h2>
+    <p>红绳在你指间开出了花</p>
+    <button class="btn" id="btnFree">进入自由模式</button>
+  </div>
+</div>
+
+<script src="vendor/hands/hands.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   翻花绳 · 摄像头手势 × Verlet 绳索物理
+   ========================================================= */
+const stage  = document.getElementById('stage');
+const video  = document.getElementById('cam');
+const canvas = document.getElementById('cv');
+const ctx    = canvas.getContext('2d');
+
+let W = 0, H = 0;
+function resize(){
+  W = canvas.width  = stage.clientWidth;
+  H = canvas.height = stage.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------------- 红绳（闭环 Verlet） ---------------- */
+const N = 150;             // 质点数
+const ROPE_R = 3;          // 绳半径
+let pts = [];              // {x,y,px,py}
+let ringX = [], ringY = [];// 悬浮态的目标环
+let segRest = 0, totalRest = 0;
+let ropeLive = false;      // 被碰到之前悬浮不受重力
+let liveT = 0;             // 被碰到后，重力在 ~1.5 秒内渐进生效，留出挂绳时间
+let fallTimer = 0;
+
+function resetRope(cx, cy, r){
+  cx = cx ?? W/2; cy = cy ?? H*0.44;
+  r  = r  ?? Math.min(W,H)*0.17;
+  pts = []; ringX = []; ringY = [];
+  for(let i=0;i<N;i++){
+    const a = i/N*Math.PI*2;
+    const x = cx+Math.cos(a)*r, y = cy+Math.sin(a)*r;
+    pts.push({x,y,px:x,py:y});
+    ringX.push(x); ringY.push(y);
+  }
+  totalRest = 2*Math.PI*r;
+  segRest = totalRest/N;
+  ropeLive = false;
+  liveT = 0;
+  fallTimer = 0;
+}
+resetRope();
+
+/* ---------------- 碰撞体（手指/木钉/光标） ---------------- */
+// 沿指骨的胶囊碰撞体：绳子贴着指骨滑动也不会从关节缝里漏走
+// [起点, 终点, 半径系数, 指尖标记]
+const BONES = [
+  [2,3,.95],[3,4,1.05,4],
+  [5,6,.9],[6,7,.85],[7,8,.95,8],
+  [9,10,.9],[10,11,.85],[11,12,.95,12],
+  [13,14,.85],[14,15,.8],[15,16,.9,16],
+  [17,18,.8],[18,19,.75],[19,20,.85,20],
+  [0,1,1.15],[1,2,1.0],
+  [0,5,1.15],[5,9,1.15],[9,13,1.15],[13,17,1.15],[0,17,1.15]
+];
+let colliders = [];                 // 本帧碰撞体
+const prevPos = new Map();          // id -> {x,y} 用于速度与平滑
+const hookHeat = new Map();         // 指尖 id -> 0..1 接触热度
+
+/* ---------------- 手部追踪 ---------------- */
+let latestHands = null;             // MediaPipe 结果
+let trackA = null, trackB = null;   // 双手身份保持 {wx,wy}
+let handChains = [];                // 供绘制的骨架
+
+function mapLm(lm){                 // 归一化坐标 -> 画布（镜像 + cover 裁切）
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const s = Math.max(W/vw, H/vh);
+  const dw = vw*s, dh = vh*s;
+  return { x:(W-dw)/2 + (1-lm.x)*dw, y:(H-dh)/2 + lm.y*dh };
+}
+
+function updateHandColliders(){
+  colliders = [];
+  handChains = [];
+  if(!latestHands || !latestHands.multiHandLandmarks) { assignHands([]); return; }
+  const hands = latestHands.multiHandLandmarks.map(lms => lms.map(mapLm));
+  assignHands(hands);
+}
+
+function assignHands(hands){
+  // 用手腕位置做最近邻匹配，保持 A/B 身份稳定
+  const entries = hands.map(h => ({h, wx:h[0].x, wy:h[0].y, tid:null}));
+  const dist = (t,e)=> t? Math.hypot(t.wx-e.wx, t.wy-e.wy) : 1e9;
+  for(const e of entries){
+    const dA = dist(trackA,e), dB = dist(trackB,e);
+    if(dA<=dB && dA<260 && !entries.some(o=>o.tid==='A')) e.tid='A';
+    else if(dB<260 && !entries.some(o=>o.tid==='B')) e.tid='B';
+  }
+  for(const e of entries){
+    if(!e.tid){
+      if(!entries.some(o=>o.tid==='A')) e.tid='A';
+      else if(!entries.some(o=>o.tid==='B')) e.tid='B';
+    }
+  }
+  trackA = entries.find(e=>e.tid==='A') || null;
+  trackB = entries.find(e=>e.tid==='B') || null;
+
+  for(const e of entries){
+    if(!e.tid) continue;
+    const h = e.h;
+    const scale = Math.min(2.2, Math.max(.95, Math.hypot(h[5].x-h[17].x, h[5].y-h[17].y)/70));
+    const R0 = 12*scale;
+    // 平滑各关节，并保留上一帧位置（碰撞体速度用）
+    const cur = [], prv = [];
+    for(let i=0;i<21;i++){
+      const id = e.tid+'-'+i;
+      let x = h[i].x, y = h[i].y;
+      const pv = prevPos.get(id);
+      if(pv){ x = pv.x+(x-pv.x)*0.55; y = pv.y+(y-pv.y)*0.55; }
+      prv[i] = pv || {x,y};
+      cur[i] = {x,y};
+      prevPos.set(id, {x,y});
+    }
+    const built = [];
+    for(const bone of BONES){
+      const [a,b,f,tipIdx] = bone;
+      built.push({
+        id: e.tid+'-b'+a+'-'+b,
+        ax:cur[a].x, ay:cur[a].y, bx:cur[b].x, by:cur[b].y,
+        pax:prv[a].x, pay:prv[a].y, pbx:prv[b].x, pby:prv[b].y,
+        r:R0*f, tip:!!tipIdx,
+        tipX:cur[tipIdx||b].x, tipY:cur[tipIdx||b].y,
+        grab: !PALM_BONES.has(a+'-'+b),   // 掌骨只挡不粘
+        track:e.tid, contact:false
+      });
+    }
+    colliders.push(...built);
+    ghostCache[e.tid] = {t:performance.now(), list:built};
+    // 骨架线（绘制用）
+    [[0,1,2,3,4],[0,5,6,7,8],[5,9],[9,10,11,12],[9,13],[13,14,15,16],[13,17],[17,18,19,20],[0,17]]
+      .forEach(ch => handChains.push(ch.map(i=>cur[i])));
+  }
+  // 手短暂丢失时：旧碰撞体原地余留 450ms，绳不会突然穿手而落
+  const now = performance.now();
+  for(const tid of ['A','B']){
+    const present = entries.some(e=>e.tid===tid);
+    const g = ghostCache[tid];
+    if(!present && g && now-g.t < 450){
+      for(const c of g.list){
+        colliders.push({...c, pax:c.ax, pay:c.ay, pbx:c.bx, pby:c.by, contact:false});
+      }
+    }
+    if(!present && (!g || now-g.t >= 450)){
+      for(const id of [...prevPos.keys()]) if(id[0]===tid) prevPos.delete(id);
+    }
+  }
+}
+const PALM_BONES = new Set(['0-1','0-5','5-9','9-13','13-17','0-17']);
+const ghostCache = {A:null, B:null};
+
+/* ---------------- 鼠标模式 ---------------- */
+let mouseMode = false;
+let mouse = {x:-999,y:-999};
+let pegs = [];                       // {x,y,id}
+const PEG_IDS = ['P-8','P-12','P-16','P-20','P-4'];
+
+function enterMouseMode(){
+  mouseMode = true;
+  const r = Math.min(W,H)*0.17;
+  // 木钉放在绳圈内侧左右边缘，绳落下时正好挂住
+  pegs = [
+    {x:W/2-r*0.82, y:H*0.4, id:PEG_IDS[0]},
+    {x:W/2+r*0.82, y:H*0.4, id:PEG_IDS[1]},
+  ];
+  resetRope(W/2, H*0.4, r);
+  toast('鼠标模式：光标是你的手指，点击画面钉下木钉（C 清除）', 4200);
+}
+stage.addEventListener('pointermove', e=>{
+  const rc = canvas.getBoundingClientRect();
+  mouse.x = e.clientX-rc.left; mouse.y = e.clientY-rc.top;
+});
+stage.addEventListener('pointerdown', e=>{
+  if(!mouseMode || e.target.closest('button,#levelCard')) return;
+  const rc = canvas.getBoundingClientRect();
+  const x = e.clientX-rc.left, y = e.clientY-rc.top;
+  if(pegs.length>=5) pegs.shift();
+  const used = pegs.map(p=>p.id);
+  pegs.push({x,y,id:PEG_IDS.find(i=>!used.includes(i)) || PEG_IDS[0]});
+});
+
+function dotCollider(id, x, y, px, py, r, track){ // 退化胶囊（点）
+  return {id, ax:x, ay:y, bx:x, by:y, pax:px, pay:py, pbx:px, pby:py,
+          r, tip:true, tipX:x, tipY:y, grab:true, track, contact:false};
+}
+function updateMouseColliders(){
+  colliders = [];
+  handChains = [];
+  for(const p of pegs) colliders.push(dotCollider(p.id, p.x, p.y, p.x, p.y, 15, 'P'));
+  const pv = prevPos.get('M-8') || mouse;
+  colliders.push(dotCollider('M-8', mouse.x, mouse.y, pv.x, pv.y, 16, 'M'));
+  prevPos.set('M-8', {x:mouse.x, y:mouse.y});
+}
+
+/* ---------------- 物理步进 ---------------- */
+const GRAV = 0.21, DAMP = 0.991, ITER = 7, MAXV = 24;
+let tGlobal = 0;
+
+function stepPhysics(){
+  tGlobal += 16;
+  if(ropeLive && liveT<1) liveT = Math.min(1, liveT+0.011);
+  const grav = GRAV*liveT;
+
+  for(const p of pts){
+    let vx = (p.x-p.px)*DAMP, vy = (p.y-p.py)*DAMP;
+    const sp = Math.hypot(vx,vy);
+    if(sp>MAXV){ vx = vx/sp*MAXV; vy = vy/sp*MAXV; }
+    p.px = p.x; p.py = p.y;
+    p.x += vx; p.y += vy + grav;
+  }
+  // 悬浮态：轻轻吸回圆环，随呼吸浮动
+  if(!ropeLive){
+    const bob = Math.sin(tGlobal/900)*7;
+    for(let i=0;i<N;i++){
+      const p = pts[i];
+      p.x += (ringX[i]-p.x)*0.028;
+      p.y += (ringY[i]+bob-p.y)*0.028;
+    }
+  }
+
+  for(let k=0;k<ITER;k++){
+    const t = (k+1)/ITER;
+    // 绳长约束（只抗拉伸，轻微抗压缩 → 像真的线）
+    for(let i=0;i<N;i++){
+      const a = pts[i], b = pts[(i+1)%N];
+      let dx = b.x-a.x, dy = b.y-a.y;
+      let d = Math.hypot(dx,dy) || 1e-6;
+      const diff = (d-segRest)/d;
+      const w = d>segRest ? 0.5 : 0.08;
+      dx*=diff*w; dy*=diff*w;
+      a.x+=dx; a.y+=dy; b.x-=dx; b.y-=dy;
+    }
+    // 指骨胶囊碰撞（位置在帧内插值，防快速挥手穿透）
+    const last = (k===ITER-1);
+    for(const c of colliders){
+      const ax = c.pax+(c.ax-c.pax)*t, ay = c.pay+(c.ay-c.pay)*t;
+      const bx = c.pbx+(c.bx-c.pbx)*t, by = c.pby+(c.by-c.pby)*t;
+      const cr = c.r+ROPE_R;
+      const sx = bx-ax, sy = by-ay;
+      const len2 = sx*sx+sy*sy;
+      const vax = (c.ax-c.pax)/ITER, vay = (c.ay-c.pay)/ITER;
+      const vbx = (c.bx-c.pbx)/ITER, vby = (c.by-c.pby)/ITER;
+      const minx = Math.min(ax,bx)-cr, maxx = Math.max(ax,bx)+cr;
+      const miny = Math.min(ay,by)-cr, maxy = Math.max(ay,by)+cr;
+      for(const p of pts){
+        if(p.x<minx || p.x>maxx || p.y<miny || p.y>maxy) continue;
+        let u = 0;
+        if(len2>0) u = Math.max(0, Math.min(1, ((p.x-ax)*sx+(p.y-ay)*sy)/len2));
+        const qx = ax+sx*u, qy = ay+sy*u;
+        const ex = p.x-qx, ey = p.y-qy;
+        const d = Math.hypot(ex,ey);
+        if(d>=cr || d===0) continue;
+        const push = (cr-d)/d;
+        p.x += ex*push; p.y += ey*push;
+        // 强摩擦：绳速度向指骨表面速度靠拢 → 挂得住
+        const cvx = vax+(vbx-vax)*u, cvy = vay+(vby-vay)*u;
+        const vx = (p.x-p.px), vy = (p.y-p.py);
+        p.px = p.x-(vx*0.2+cvx*0.8);
+        p.py = p.y-(vy*0.2+cvy*0.8);
+        if(last){
+          c.contact = true;
+          if(c.grab) p.grab = c.id;   // 记住勾住它的指骨
+        }
+        if(!ropeLive) ropeLive = true;
+      }
+    }
+  }
+
+  // 抓握锚定：已勾住的绳段轻微吸附在指骨表面（模拟真实缠绕），
+  // 手指主动拉开约 2.5 倍指粗才会释放
+  const byId = new Map(colliders.map(c=>[c.id,c]));
+  for(const p of pts){
+    if(!p.grab) continue;
+    const c = byId.get(p.grab);
+    if(!c){ p.grab = null; continue; }
+    const sx = c.bx-c.ax, sy = c.by-c.ay;
+    const len2 = sx*sx+sy*sy;
+    let u = 0;
+    if(len2>0) u = Math.max(0, Math.min(1, ((p.x-c.ax)*sx+(p.y-c.ay)*sy)/len2));
+    const qx = c.ax+sx*u, qy = c.ay+sy*u;
+    const ex = p.x-qx, ey = p.y-qy;
+    const d = Math.hypot(ex,ey) || 1e-6;
+    const cr = c.r+ROPE_R;
+    const rel = Math.max(cr*3, 46);      // 释放距离有绝对下限，手转侧面也不误放
+    if(d > rel){
+      // 追踪跳变经常瞬间超距——要连续 8 帧拉开才算真的松手
+      p.grabMiss = (p.grabMiss||0)+1;
+      if(p.grabMiss > 8){ p.grab = null; p.grabMiss = 0; continue; }
+    } else p.grabMiss = 0;
+    if(d > cr){
+      const pull = (d-cr)/d*0.45;
+      p.x -= ex*pull; p.y -= ey*pull;
+      p.px = p.px+(p.x-p.px)*0.3;   // 顺便消一点滑动速度
+      p.py = p.py+(p.y-p.py)*0.3;
+    }
+  }
+
+  // 掉出画面 → 重生
+  let below = 0;
+  for(const p of pts) if(p.y > H+50) below++;
+  if(below > N*0.9){
+    fallTimer += 16;
+    if(fallTimer>900){ resetRope(); toast('红绳落地了，再来', 1600); }
+  } else fallTimer = 0;
+}
+
+/* ---------------- 状态统计 ---------------- */
+const stats = {hooks:0, twoSides:false, cross:0, taut:false, spread:0};
+let crossTick = 0;
+
+function computeStats(){
+  // 指尖热度：连续接触才算钩住，避免误判
+  const tips = colliders.filter(c=>c.tip);
+  const liveIds = new Set(tips.map(c=>c.id));
+  for(const c of tips){
+    const h = hookHeat.get(c.id)||0;
+    hookHeat.set(c.id, c.contact ? Math.min(1,h+0.2) : h*0.82);
+  }
+  for(const id of [...hookHeat.keys()]) if(!liveIds.has(id)) hookHeat.set(id, (hookHeat.get(id)||0)*0.8);
+
+  const hooked = tips.filter(c=>(hookHeat.get(c.id)||0)>0.5);
+  stats.hooks = hooked.length;
+  stats.twoSides = new Set(hooked.map(c=>c.track)).size >= 2;
+  let spread = 0;
+  for(let i=0;i<hooked.length;i++) for(let j=i+1;j<hooked.length;j++)
+    spread = Math.max(spread, Math.hypot(hooked[i].tipX-hooked[j].tipX, hooked[i].tipY-hooked[j].tipY));
+  stats.spread = spread;
+
+  let len = 0;
+  for(let i=0;i<N;i++) len += Math.hypot(pts[(i+1)%N].x-pts[i].x, pts[(i+1)%N].y-pts[i].y);
+  stats.taut = len > totalRest*1.035;
+
+  // 松弛的绳堆叠出的交叉没有意义，只在绷紧时计数
+  if(++crossTick%4===0) stats.cross = stats.taut ? countCrossings() : 0;
+  hookedTips = hooked; // 绘制用
+}
+let hookedTips = [];
+
+function countCrossings(){
+  let n = 0;
+  for(let i=0;i<N;i++){
+    const a1 = pts[i], a2 = pts[(i+1)%N];
+    for(let j=i+2;j<N;j++){
+      let d = Math.min(Math.abs(i-j), N-Math.abs(i-j));
+      if(d<=2) continue;
+      const b1 = pts[j], b2 = pts[(j+1)%N];
+      if(segInt(a1,a2,b1,b2)) n++;
+      if(n>12) return n;
+    }
+  }
+  return n;
+}
+function segInt(p,p2,q,q2){
+  const o = (a,b,c)=>{const v=(b.y-a.y)*(c.x-b.x)-(b.x-a.x)*(c.y-b.y); return v>1e-9?1:v<-1e-9?2:0;};
+  const o1=o(p,p2,q), o2=o(p,p2,q2), o3=o(q,q2,p), o4=o(q,q2,p2);
+  return o1!==o2 && o3!==o4 && o1&&o2&&o3&&o4;
+}
+
+/* ---------------- 关卡 ---------------- */
+const CN = ['一','二','三','四','五'];
+const LEVELS = [
+  {name:'初绽', goal:'伸出双手，各用至少一根手指钩住悬空的红绳。',
+   check:s=> s.hooks>=2 && s.twoSides},
+  {name:'琴弦', goal:'双手向两侧拉开，把红绳绷成一根紧弦。',
+   check:s=> s.twoSides && s.taut && s.spread > W*0.32},
+  {name:'交剪', goal:'翻动手指，让绷紧的绳上出现两处交叉。',
+   check:s=> s.cross>=2 && s.hooks>=3 && s.taut},
+  {name:'五指莲', goal:'双手共五根手指钩绳，撑出一朵花的骨架。',
+   check:s=> s.hooks>=5 && s.taut},
+  {name:'星罗', goal:'终局：六指钩绳、三处交叉，翻出满天星。',
+   check:s=> s.hooks>=6 && s.cross>=3 && s.taut},
+];
+let mode = 'challenge';      // challenge | free
+let levelIdx = 0, holdMs = 0;
+const HOLD = 2000;
+
+const $ = id => document.getElementById(id);
+
+function renderLevel(){
+  if(mode==='free' || levelIdx>=LEVELS.length){
+    $('lvNo').textContent = '自 由 模 式';
+    $('lvName').textContent = '随心翻';
+    $('lvGoal').textContent = '没有目标，红绳任你摆弄。翻出你小时候的花样吧。';
+    $('lvFill').style.width = '0%';
+    $('lvSkip').style.display = 'none';
+    return;
+  }
+  $('lvNo').textContent = `第 ${CN[levelIdx]} 关`;
+  $('lvName').textContent = LEVELS[levelIdx].name;
+  $('lvGoal').textContent = LEVELS[levelIdx].goal;
+  $('lvSkip').style.display = '';
+}
+
+function updateLevel(dt){
+  if(mode!=='challenge' || levelIdx>=LEVELS.length) return;
+  const ok = LEVELS[levelIdx].check(stats);
+  holdMs = ok ? holdMs+dt : Math.max(0, holdMs-dt*2.5);
+  $('lvFill').style.width = Math.min(100, holdMs/HOLD*100)+'%';
+  if(holdMs>=HOLD) passLevel();
+}
+
+function passLevel(){
+  holdMs = 0;
+  levelIdx++;
+  burstConfetti();
+  const st = $('stamp');
+  st.classList.remove('show'); void st.offsetWidth; st.classList.add('show');
+  if(levelIdx>=LEVELS.length){
+    setTimeout(()=> $('doneOverlay').classList.add('show'), 1400);
+  }
+  renderLevel();
+}
+
+/* ---------------- 纸屑 ---------------- */
+let confetti = [];
+function burstConfetti(){
+  let cx=0, cy=0;
+  for(const p of pts){ cx+=p.x; cy+=p.y; }
+  cx/=N; cy/=N;
+  const colors = ['#c3341f','#c2922e','#2a241f','#e9dec6','#e0552f'];
+  for(let i=0;i<70;i++){
+    const a = Math.random()*Math.PI*2, sp = 2+Math.random()*7;
+    confetti.push({x:cx, y:cy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp-3,
+      rot:Math.random()*Math.PI, vr:(Math.random()-.5)*.3,
+      c:colors[i%colors.length], life:1});
+  }
+}
+function stepConfetti(){
+  for(const f of confetti){
+    f.x+=f.vx; f.y+=f.vy; f.vy+=0.16; f.vx*=0.99; f.rot+=f.vr; f.life-=0.011;
+  }
+  confetti = confetti.filter(f=>f.life>0 && f.y<H+30);
+}
+
+/* ---------------- 绘制 ---------------- */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+
+  // 手骨架（淡墨）
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(243,236,221,.16)';
+  ctx.lineWidth = 7;
+  for(const ch of handChains){
+    ctx.beginPath();
+    ch.forEach((p,i)=> i? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y));
+    ctx.stroke();
+  }
+  // 指尖墨点 + 钩住的金环
+  for(const c of colliders){
+    if(!c.tip) continue;
+    ctx.beginPath(); ctx.arc(c.tipX,c.tipY,3.6,0,7);
+    ctx.fillStyle = 'rgba(243,236,221,.75)'; ctx.fill();
+    const heat = hookHeat.get(c.id)||0;
+    if(heat>0.5){
+      ctx.beginPath(); ctx.arc(c.tipX,c.tipY,c.r*1.4,0,7);
+      ctx.strokeStyle = `rgba(194,146,46,${0.4+heat*0.45})`;
+      ctx.lineWidth = 2.5; ctx.stroke();
+    }
+  }
+  // 木钉
+  if(mouseMode){
+    for(const p of pegs){
+      ctx.beginPath(); ctx.arc(p.x,p.y,13,0,7);
+      ctx.fillStyle='#5a4630'; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y,6,0,7);
+      ctx.fillStyle='#e9dec6'; ctx.fill();
+    }
+  }
+
+  // 红绳
+  const path = new Path2D();
+  const mid = (a,b)=>({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
+  let m0 = mid(pts[N-1], pts[0]);
+  path.moveTo(m0.x, m0.y);
+  for(let i=0;i<N;i++){
+    const p = pts[i], m = mid(p, pts[(i+1)%N]);
+    path.quadraticCurveTo(p.x, p.y, m.x, m.y);
+  }
+  path.closePath();
+  // 投影
+  ctx.save();
+  ctx.translate(3,5);
+  ctx.strokeStyle = 'rgba(25,10,4,.32)'; ctx.lineWidth = 7;
+  ctx.stroke(path);
+  ctx.restore();
+  // 主体
+  if(!ropeLive){ ctx.shadowColor='rgba(255,90,50,.8)'; ctx.shadowBlur=16; }
+  ctx.strokeStyle = '#bb2f1a'; ctx.lineWidth = 6;
+  ctx.stroke(path);
+  ctx.shadowBlur = 0;
+  // 绳的捻线纹理
+  ctx.strokeStyle = 'rgba(255,224,200,.4)';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([5,7]);
+  ctx.lineDashOffset = tGlobal/90;
+  ctx.stroke(path);
+  ctx.setLineDash([]);
+
+  // 悬浮提示
+  if(!ropeLive){
+    let cx=0,cy=0,minY=1e9;
+    for(const p of pts){cx+=p.x;cy+=p.y;minY=Math.min(minY,p.y);}
+    ctx.fillStyle = 'rgba(243,236,221,.85)';
+    ctx.font = '15px "Noto Serif SC",serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(mouseMode?'移动光标勾住红绳':'伸手勾住红绳', cx/N, minY-22);
+  }
+
+  // 纸屑
+  for(const f of confetti){
+    ctx.save();
+    ctx.translate(f.x,f.y); ctx.rotate(f.rot);
+    ctx.globalAlpha = Math.max(0,f.life);
+    ctx.fillStyle = f.c;
+    ctx.fillRect(-2.5,-4.5,5,9);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------------- 主循环 ---------------- */
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(50, now-lastT); lastT = now;
+  if(mouseMode) updateMouseColliders(); else updateHandColliders();
+  stepPhysics();
+  computeStats();
+  updateLevel(dt);
+  stepConfetti();
+  draw();
+  $('stHands').textContent = mouseMode ? '—' : (trackA?1:0)+(trackB?1:0);
+  $('stHook').textContent = stats.hooks;
+  $('stCross').textContent = Math.min(9, stats.cross);
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- MediaPipe 初始化 ---------------- */
+let handsMP = null, sendBusy = false;
+
+async function startCamera(){
+  toast('正在唤醒摄像头…', 8000);
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'user', width:{ideal:1280}, height:{ideal:720}}
+  });
+  video.srcObject = stream;
+  await video.play();
+
+  toast('手部识别模型加载中，请稍候…', 20000);
+  handsMP = new Hands({locateFile: f=>`vendor/hands/${f}`});
+  handsMP.setOptions({maxNumHands:2, modelComplexity:1, minDetectionConfidence:0.5, minTrackingConfidence:0.5});
+  let firstResult = false;
+  handsMP.onResults(res=>{
+    latestHands = res;
+    if(!firstResult){ firstResult = true; toast('追踪就绪！举起双手，勾住那根红绳', 3000); }
+  });
+  await handsMP.initialize();
+
+  let pumpErrs = 0;
+  (async function pump(){
+    if(video.readyState>=2 && !sendBusy){
+      sendBusy = true;
+      try{ await handsMP.send({image:video}); }
+      catch(e){
+        console.error('hands.send 失败', e);
+        if(++pumpErrs===3) toast('手部识别出错：'+(e.message||e), 5000);
+      }
+      sendBusy = false;
+    }
+    requestAnimationFrame(pump);
+  })();
+}
+
+/* ---------------- UI ---------------- */
+let toastTimer = 0;
+function toast(msg, ms=2200){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+function begin(withCam){
+  $('startOverlay').classList.add('hide');
+  resize(); resetRope();
+  renderLevel();
+  requestAnimationFrame(frame);
+  if(withCam){
+    startCamera().catch(err=>{
+      console.warn(err);
+      toast('摄像头不可用，已切换到鼠标模式', 3200);
+      enterMouseMode();
+    });
+  }else{
+    enterMouseMode();
+  }
+}
+$('btnCam').addEventListener('click', ()=>begin(true));
+$('btnMouse').addEventListener('click', ()=>begin(false));
+
+$('btnReset').addEventListener('click', ()=>resetRope());
+$('lvSkip').addEventListener('click', ()=>{ if(levelIdx<LEVELS.length) passLevel(); });
+$('btnMode').addEventListener('click', function(){
+  mode = mode==='challenge' ? 'free' : 'challenge';
+  if(mode==='challenge' && levelIdx>=LEVELS.length) levelIdx = 0;
+  holdMs = 0;
+  this.textContent = mode==='challenge' ? '切换自由模式' : '切换挑战模式';
+  renderLevel();
+});
+$('btnFree').addEventListener('click', ()=>{
+  $('doneOverlay').classList.remove('show');
+  mode = 'free';
+  $('btnMode').textContent = '切换挑战模式';
+  renderLevel();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='r'||e.key==='R') resetRope();
+  if((e.key==='c'||e.key==='C') && mouseMode){ pegs = []; toast('木钉已清空', 1200); }
+});
+</script>
+</body>
+</html>

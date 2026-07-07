@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>翻花绳 · 花样图谱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3ecdd;
+  --paper-2:#eadfc7;
+  --ink:#2a241f;
+  --ink-soft:rgba(42,36,31,.6);
+  --verm:#c3341f;
+  --verm-deep:#8e1f12;
+  --gold:#c2922e;
+  --disp:'Ma Shan Zheng','Kaiti SC','KaiTi',cursive;
+  --body:'Noto Serif SC','Songti SC',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:var(--body);color:var(--ink);overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255,252,244,.75), transparent 65%),
+    var(--paper);
+}
+/* 纸纹 */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .30 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* 边框 */
+body::after{
+  content:'';position:fixed;inset:14px;pointer-events:none;z-index:49;
+  border:1px solid rgba(42,36,31,.5);
+  outline:2px solid rgba(195,52,31,.28);outline-offset:5px;
+}
+/* 竖排题字 */
+#brand{
+  position:fixed;top:44px;left:40px;z-index:10;pointer-events:none;
+  writing-mode:vertical-rl;letter-spacing:.16em;
+  font-family:var(--disp);font-size:56px;line-height:1;color:var(--ink);
+}
+#brand small{
+  font-size:15px;letter-spacing:.5em;color:var(--ink-soft);margin-top:20px;
+  font-family:var(--body);
+}
+#brand .seal{
+  writing-mode:horizontal-tb;display:block;margin:22px auto 0;
+  width:40px;height:40px;background:var(--verm);color:var(--paper);
+  font-size:27px;line-height:42px;text-align:center;border-radius:5px;
+  font-family:var(--disp);
+  box-shadow:0 2px 6px rgba(60,20,5,.35), inset 0 0 0 2px rgba(243,236,221,.35);
+  transform:rotate(-3deg);
+}
+/* 舞台 */
+#stageWrap{
+  position:fixed;inset:0;display:flex;justify-content:center;align-items:center;
+}
+#cv{display:block}
+/* 右侧花样信息 */
+#info{
+  position:fixed;right:52px;top:50%;transform:translateY(-58%);z-index:10;
+  width:230px;text-align:right;pointer-events:none;
+  transition:opacity .45s ease;
+}
+#info.fade{opacity:0}
+#info .no{
+  font-family:var(--disp);font-size:17px;color:var(--verm);letter-spacing:.3em;
+}
+#info .name{
+  font-family:var(--disp);font-size:74px;line-height:1.1;margin:6px 0 14px;
+}
+#info .kouje{
+  display:inline-block;font-size:14px;letter-spacing:.14em;color:var(--verm-deep);
+  border-right:2px solid rgba(195,52,31,.4);padding-right:10px;line-height:1.9;
+  writing-mode:vertical-rl;max-height:190px;margin-bottom:14px;
+}
+#info .desc{font-size:13px;line-height:2;color:var(--ink-soft)}
+/* 底部控制 */
+#ctrl{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:10;
+  display:flex;align-items:center;gap:22px;
+}
+.nav{
+  font-family:var(--body);font-size:14px;letter-spacing:.18em;cursor:pointer;
+  background:none;border:none;color:var(--ink);padding:8px 4px;
+  border-bottom:1px solid transparent;transition:color .2s, border-color .2s;
+}
+.nav:hover{color:var(--verm);border-color:var(--verm)}
+#dots{display:flex;gap:11px;align-items:center}
+#dots i{
+  width:9px;height:9px;border-radius:50%;background:none;cursor:pointer;
+  border:1.5px solid rgba(42,36,31,.55);transition:all .3s;
+}
+#dots i.on{background:var(--verm);border-color:var(--verm);transform:scale(1.25)}
+#playBtn{
+  width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);
+  background:none;cursor:pointer;color:var(--ink);font-size:13px;
+  transition:all .2s;font-family:var(--body);
+}
+#playBtn:hover{border-color:var(--verm);color:var(--verm)}
+#playBtn.playing{background:var(--verm);border-color:var(--verm);color:var(--paper)}
+/* 拨弦提示 */
+#hint{
+  position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:10;
+  font-size:12.5px;letter-spacing:.4em;text-indent:.4em;color:rgba(42,36,31,.45);
+  pointer-events:none;transition:opacity 1s;
+}
+#hint.dim{opacity:.35}
+/* 提示条 */
+#toast{
+  position:fixed;left:50%;top:40px;transform:translateX(-50%);z-index:30;
+  background:rgba(42,36,31,.85);color:var(--paper);padding:9px 20px;border-radius:3px;
+  font-size:13px;letter-spacing:.12em;opacity:0;transition:opacity .3s;pointer-events:none;
+}
+#toast.show{opacity:1}
+/* 摄像头预览窗 */
+#camView{
+  position:fixed;left:38px;bottom:64px;z-index:10;width:150px;
+  transform:scaleX(-1);border-radius:4px;display:none;
+  border:1px solid rgba(42,36,31,.5);box-shadow:3px 4px 0 rgba(42,36,31,.18);
+  filter:saturate(.7) sepia(.15) contrast(.92);
+}
+#camView.on{display:block}
+/* 右下角：摄像头版入口 */
+#toGame{
+  position:fixed;right:36px;bottom:32px;z-index:10;
+  font-size:12px;letter-spacing:.15em;color:var(--ink-soft);text-decoration:none;
+  border-bottom:1px dashed rgba(42,36,31,.4);padding-bottom:2px;
+  transition:color .2s;
+}
+#toGame:hover{color:var(--verm)}
+/* 左下角落款 */
+#colophon{
+  position:fixed;left:40px;bottom:32px;z-index:10;
+  font-size:11.5px;letter-spacing:.2em;color:rgba(42,36,31,.4);
+}
+@media (max-width:900px){
+  #brand{font-size:36px;top:24px;left:20px}
+  #info{
+    right:50%;top:auto;bottom:96px;transform:translateX(50%);
+    width:auto;text-align:center;
+  }
+  #info .name{font-size:44px;margin:2px 0 6px}
+  #info .kouje{writing-mode:horizontal-tb;border-right:none;padding:0;max-height:none;
+    border-bottom:1.5px solid rgba(195,52,31,.4);padding-bottom:4px;margin-bottom:6px}
+  #info .desc{display:none}
+  #colophon{display:none}
+  #ctrl{bottom:22px}
+}
+</style>
+</head>
+<body>
+
+<div id="brand">
+  翻花绳
+  <small>花 样 图 谱</small>
+  <span class="seal">谱</span>
+</div>
+
+<div id="stageWrap"><canvas id="cv"></canvas></div>
+
+<div id="info">
+  <div class="no" id="figNo">其 一</div>
+  <div class="name" id="figName">初弦</div>
+  <span class="kouje" id="figKouje">两手一绷，游戏开场</span>
+  <div class="desc" id="figDesc">…</div>
+</div>
+
+<div id="ctrl">
+  <button class="nav" id="prevBtn">‹ 上一式</button>
+  <div id="dots"></div>
+  <button id="playBtn" class="playing" title="自动播放">II</button>
+  <button class="nav" id="nextBtn">下一式 ›</button>
+  <button class="nav" id="camBtn">◈ 挥手拨弦</button>
+</div>
+
+<div id="hint">划 过 红 绳 · 即 可 拨 弦</div>
+<div id="toast"></div>
+<video id="camView" playsinline muted></video>
+
+<a id="toGame" href="game.html">试试摄像头实机版 ›</a>
+<div id="colophon">民间童戏 · 一绳百变</div>
+
+<script src="vendor/hands/hands.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   翻花绳 · 花样图谱
+   一根闭环红绳在经典花样之间流畅变形
+   坐标空间：1000 × 600
+   ========================================================= */
+const $ = id=>document.getElementById(id);
+const canvas = $('cv');
+const ctx = canvas.getContext('2d');
+const M = 220;               // 绳采样点数
+
+/* ---------------- 花样定义 ----------------
+   way: 闭环路径点  anchors: 手指位置 {x,y,side,label} */
+const FIGURES = [
+  {
+    no:'其 一', name:'初弦', kouje:'两手一绷，游戏开场',
+    desc:'一根绳结成圈，套在两手拇指与食指上轻轻绷开。所有花样，都从这最朴素的一式开始。',
+    way:[[175,248],[825,248],[825,352],[175,352]],
+    anchors:[
+      {x:175,y:248,side:'left',label:'食指'},
+      {x:825,y:248,side:'right',label:'食指'},
+      {x:825,y:352,side:'right',label:'拇指'},
+      {x:175,y:352,side:'left',label:'拇指'},
+    ]
+  },
+  {
+    no:'其 二', name:'交剪', kouje:'食指一挑，弦成剪刀',
+    desc:'双手食指各自伸进对侧的弦下，向外一翻——两股绳在正中交叉，像一把张开的剪刀。',
+    way:[[175,242],[825,358],[825,242],[175,358]],
+    anchors:[
+      {x:175,y:242,side:'left',label:'食指'},
+      {x:825,y:242,side:'right',label:'食指'},
+      {x:825,y:358,side:'right',label:'拇指'},
+      {x:175,y:358,side:'left',label:'拇指'},
+    ]
+  },
+  {
+    no:'其 三', name:'渔网', kouje:'你翻我接，织出渔网',
+    desc:'两人对翻的第一个高潮：中指互挑、上下交错，四个菱形依次张开，一张小渔网就织成了。',
+    way:[
+      [170,242],[335,348],[500,242],[665,348],[830,242],
+      [830,358],[665,252],[500,358],[335,252],[170,358]
+    ],
+    anchors:[
+      {x:170,y:242,side:'left',label:'食指'},
+      {x:830,y:242,side:'right',label:'食指'},
+      {x:830,y:358,side:'right',label:'拇指'},
+      {x:170,y:358,side:'left',label:'拇指'},
+    ]
+  },
+  {
+    no:'其 四', name:'降落伞', kouje:'双手撑伞，用嘴一叼',
+    desc:'双手把伞面撑圆，下端的绳头用嘴轻轻一叼再一拉——伞面收拢又张开，像一顶落下来的小伞。',
+    way:[
+      [225,298],[300,182],[500,128],[700,182],[775,298],
+      [618,300],[500,432],[382,300]
+    ],
+    anchors:[
+      {x:225,y:298,side:'left',label:'拇指'},
+      {x:775,y:298,side:'right',label:'拇指'},
+      {x:500,y:432,side:'bottom',label:'嘴叼'},
+    ]
+  },
+  {
+    no:'其 五', name:'五角星', kouje:'最难的一手，翻出星辰',
+    desc:'小指勾、拇指转、中指从环心里带出来——最经典也最难的花样。翻成的一刻，掌间真的亮起一颗星。',
+    way:(() => {
+      const cx=500, cy=302, R=178;
+      const tip=k=>{const a=(-90+k*72)*Math.PI/180;return [cx+Math.cos(a)*R, cy+Math.sin(a)*R*0.94];};
+      return [tip(0),tip(2),tip(4),tip(1),tip(3)];   // 星形多边形 {5/2}
+    })(),
+    anchors:(() => {
+      const cx=500, cy=302, R=178;
+      const tip=k=>{const a=(-90+k*72)*Math.PI/180;return {x:cx+Math.cos(a)*R, y:cy+Math.sin(a)*R*0.94};};
+      const sides=['top','right','bottom','bottom','left'];
+      const labels=['中指','食指','拇指','拇指','食指'];
+      return [0,1,2,3,4].map(k=>({...tip(k), side:sides[k], label:labels[k]}));
+    })()
+  },
+];
+
+/* ---------------- 闭环重采样（带自然垂度） ---------------- */
+function resampleLoop(way, m){
+  // 较长的偏水平线段中点加一点下垂，像真绳
+  const w = [];
+  const L = way.length;
+  for(let i=0;i<L;i++){
+    const a = way[i], b = way[(i+1)%L];
+    w.push({x:a[0], y:a[1]});
+    const dx = b[0]-a[0], dy = b[1]-a[1];
+    const len = Math.hypot(dx,dy);
+    if(len>150){
+      const hf = Math.abs(dx)/len;
+      w.push({x:(a[0]+b[0])/2, y:(a[1]+b[1])/2 + Math.min(17, len*0.045)*hf});
+    }
+  }
+  // 弧长均匀采样
+  const K = w.length;
+  const segLen = [], cum = [0];
+  let total = 0;
+  for(let i=0;i<K;i++){
+    const a=w[i], b=w[(i+1)%K];
+    const l = Math.hypot(b.x-a.x, b.y-a.y);
+    segLen.push(l); total += l; cum.push(total);
+  }
+  const out = [];
+  let seg = 0;
+  for(let i=0;i<m;i++){
+    const s = i/m*total;
+    while(seg<K-1 && cum[seg+1]<s) seg++;
+    const a=w[seg], b=w[(seg+1)%K];
+    const u = segLen[seg]>0 ? (s-cum[seg])/segLen[seg] : 0;
+    out.push({x:a.x+(b.x-a.x)*u, y:a.y+(b.y-a.y)*u});
+  }
+  return out;
+}
+
+/* ---------------- 对齐：旋转/翻转目标点序，最小化位移 ---------------- */
+function alignTo(from, to){
+  let best = Infinity, bo = 0, bdir = 1;
+  for(const dir of [1,-1]){
+    for(let off=0; off<M; off+=4){
+      let s = 0;
+      for(let i=0;i<M;i+=8){
+        const j = ((off+dir*i)%M+M)%M;
+        const dx = from[i].x-to[j].x, dy = from[i].y-to[j].y;
+        s += dx*dx+dy*dy;
+      }
+      if(s<best){ best=s; bo=off; bdir=dir; }
+    }
+  }
+  return from.map((_,i)=>to[(((bo+bdir*i)%M)+M)%M]);
+}
+
+/* ---------------- 变形状态 ---------------- */
+let figIdx = 0;
+let src = [], dst = [], cur = [];
+let morphT = 1;                 // 0..1
+let fingers = [];               // {x,y,side,label,alpha,dying}
+let crossings = [];
+let crossTick = 0;
+let T = 0;                      // 全局时间
+
+const targets = FIGURES.map(f=>resampleLoop(f.way, M));
+
+function easeIO(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+
+function gotoFigure(i, instant){
+  figIdx = ((i%FIGURES.length)+FIGURES.length)%FIGURES.length;
+  src = cur.map(p=>({x:p.x,y:p.y}));
+  dst = alignTo(src, targets[figIdx]);
+  morphT = instant ? 1 : 0;
+  if(instant) cur = dst.map(p=>({x:p.x,y:p.y}));
+  // 手指：旧的淡出，新的淡入
+  for(const f of fingers) f.dying = true;
+  for(const a of FIGURES[figIdx].anchors)
+    fingers.push({...a, alpha:0, dying:false});
+  computeArcs();
+  renderInfo();
+}
+
+/* =========================================================
+   花绳琴：绳分弦、五声音阶、拨弦
+   ========================================================= */
+// 宫商角徵羽，C3 → C5
+const NOTES = [130.81,146.83,164.81,196.00,220.00,261.63,293.66,329.63,392.00,440.00,523.25];
+let arcs = [];          // 弦：{i0, cnt, geomLen, noteIdx, lastPluck}
+let plucks = [];        // 正在振动的弦：{i0, cnt, t0, amp}
+
+function computeArcs(){
+  const f = FIGURES[figIdx];
+  // 指位投影到绳采样点 → 分割闭环
+  let ids = f.anchors.map(a=>{
+    let bi=0, bd=1e18;
+    for(let i=0;i<M;i++){
+      const dx=dst[i].x-a.x, dy=dst[i].y-a.y, d=dx*dx+dy*dy;
+      if(d<bd){ bd=d; bi=i; }
+    }
+    return bi;
+  }).sort((x,y)=>x-y);
+  ids = ids.filter((v,k)=> k===0 || v-ids[k-1]>5);
+  arcs = [];
+  const n = ids.length;
+  for(let k=0;k<n;k++){
+    const i0 = ids[k];
+    const i1 = ids[(k+1)%n] + (k===n-1 ? M : 0);
+    const cnt = i1-i0;
+    if(cnt<6) continue;
+    let len = 0;
+    for(let j=i0;j<i1;j++)
+      len += Math.hypot(dst[(j+1)%M].x-dst[j%M].x, dst[(j+1)%M].y-dst[j%M].y);
+    arcs.push({i0:i0%M, cnt, geomLen:len, noteIdx:0, lastPluck:-1e9});
+  }
+  // 音高按弦长排位：最长 → 最低音，均匀铺满两个八度
+  const order = arcs.map((a,k)=>k).sort((x,y)=>arcs[y].geomLen-arcs[x].geomLen);
+  order.forEach((ai,rank)=>{
+    arcs[ai].noteIdx = Math.round(rank*(NOTES.length-1)/Math.max(1, order.length-1));
+  });
+}
+
+/* ---------------- 音色：Karplus-Strong 拨弦合成 ---------------- */
+let AC = null, master = null, audioReady = false;
+const ksCache = new Map();
+function ensureAudio(){
+  if(!AC){
+    AC = new (window.AudioContext||window.webkitAudioContext)();
+    master = AC.createGain();
+    master.gain.value = 0.55;
+    master.connect(AC.destination);
+  }
+  if(AC.state==='suspended') AC.resume();
+  audioReady = true;
+}
+function ksBuffer(freq){
+  const key = Math.round(freq);
+  if(ksCache.has(key)) return ksCache.get(key);
+  const sr = AC.sampleRate, N = Math.round(sr*1.7);
+  const buf = AC.createBuffer(1, N, sr);
+  const d = buf.getChannelData(0);
+  const period = Math.max(2, Math.round(sr/freq));
+  const ring = new Float32Array(period);
+  for(let i=0;i<period;i++) ring[i] = Math.random()*2-1;
+  let idx = 0;
+  for(let n=0;n<N;n++){
+    const cu = ring[idx];
+    d[n] = cu;
+    ring[idx] = (cu + ring[(idx+1)%period])*0.5*0.9965;
+    idx = (idx+1)%period;
+  }
+  ksCache.set(key, buf);
+  return buf;
+}
+function pluckSound(freq, vel){
+  if(!audioReady) return;
+  const src = AC.createBufferSource();
+  src.buffer = ksBuffer(freq);
+  const g = AC.createGain();
+  g.gain.value = vel;
+  src.connect(g); g.connect(master);
+  src.start();
+}
+
+let hintDimmed = false;
+function pluckArc(a, vel){
+  const now = performance.now();
+  if(now - a.lastPluck < 170) return;
+  a.lastPluck = now;
+  plucks.push({i0:a.i0, cnt:a.cnt, t0:T, amp:4+vel*9});
+  pluckSound(NOTES[a.noteIdx], vel);
+  if(!hintDimmed){ hintDimmed = true; $('hint').classList.add('dim'); }
+}
+// 点 (fx,fy) 附近找弦
+function arcNear(fx, fy, radius){
+  let best = null, bd = radius*radius;
+  for(const a of arcs){
+    for(let j=0;j<a.cnt;j+=3){
+      const p = cur[(a.i0+j)%M];
+      const dx = p.x-fx, dy = p.y-fy, d = dx*dx+dy*dy;
+      if(d<bd){ bd = d; best = a; }
+    }
+  }
+  return best;
+}
+
+/* ---------------- 初始：从中心一点“绽放”出第一式 ---------------- */
+(function init(){
+  cur = [];
+  for(let i=0;i<M;i++){
+    const a = i/M*Math.PI*2;
+    cur.push({x:500+Math.cos(a)*26, y:300+Math.sin(a)*20});
+  }
+  gotoFigure(0);
+})();
+
+/* ---------------- 信息面板 ---------------- */
+function renderInfo(){
+  const info = $('info');
+  info.classList.add('fade');
+  setTimeout(()=>{
+    const f = FIGURES[figIdx];
+    $('figNo').textContent = f.no;
+    $('figName').textContent = f.name;
+    $('figKouje').textContent = f.kouje;
+    $('figDesc').textContent = f.desc;
+    document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on', k===figIdx));
+    info.classList.remove('fade');
+  }, 300);
+}
+
+/* ---------------- 画布尺寸 ---------------- */
+let cw=0, ch=0, dpr=1, S=1, OX=0, OY=0;
+function resize(){
+  const wrap = document.getElementById('stageWrap');
+  cw = wrap.clientWidth; ch = wrap.clientHeight;
+  dpr = window.devicePixelRatio||1;
+  canvas.width = cw*dpr; canvas.height = ch*dpr;
+  canvas.style.width = cw+'px'; canvas.style.height = ch+'px';
+  S = Math.min(cw/1000, ch/600)*0.92;
+  OX = (cw-1000*S)/2; OY = (ch-600*S)/2;
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------------- 自相交（金色绳结点缀） ---------------- */
+function segInt(p,p2,q,q2){
+  const o=(a,b,c)=>{const v=(b.y-a.y)*(c.x-b.x)-(b.x-a.x)*(c.y-b.y);return v>1e-9?1:v<-1e-9?2:0;};
+  const o1=o(p,p2,q),o2=o(p,p2,q2),o3=o(q,q2,p),o4=o(q,q2,p2);
+  if(!(o1!==o2&&o3!==o4&&o1&&o2&&o3&&o4)) return null;
+  // 交点
+  const a1=p2.y-p.y, b1=p.x-p2.x, c1=a1*p.x+b1*p.y;
+  const a2=q2.y-q.y, b2=q.x-q2.x, c2=a2*q.x+b2*q.y;
+  const det=a1*b2-a2*b1;
+  if(Math.abs(det)<1e-9) return null;
+  return {x:(b2*c1-b1*c2)/det, y:(a1*c2-a2*c1)/det};
+}
+function findCrossings(){
+  const out = [];
+  for(let i=0;i<M;i++){
+    const a1=cur[i], a2=cur[(i+1)%M];
+    for(let j=i+2;j<M;j++){
+      let d = Math.min(Math.abs(i-j), M-Math.abs(i-j));
+      if(d<=3) continue;
+      const hit = segInt(a1,a2,cur[j],cur[(j+1)%M]);
+      if(hit) out.push(hit);
+      if(out.length>14) return out;
+    }
+  }
+  return out;
+}
+
+/* ---------------- 主循环 ---------------- */
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(50, now-lastT); lastT = now;
+  T += dt;
+
+  // 变形推进（带沿绳波纹延迟）
+  if(morphT<1) morphT = Math.min(1, morphT + dt/1700);
+  const STAG = 0.22;
+  const wob = morphT<1 ? 5.5 : 2.0;   // 变形中晃得更活
+
+  // 弦振动偏移（拨弦后的驻波，指位两端为节点）
+  const pluckOff = new Float32Array(M);
+  plucks = plucks.filter(p => T-p.t0 < 750);
+  for(const p of plucks){
+    const age = T-p.t0;
+    const env = Math.exp(-age/260)*Math.sin(age*0.055);
+    for(let j=0;j<p.cnt;j++){
+      const u = j/p.cnt;
+      pluckOff[(p.i0+j)%M] += Math.sin(Math.PI*u)*env*p.amp;
+    }
+  }
+
+  for(let i=0;i<M;i++){
+    const ti = Math.max(0, Math.min(1, (morphT*(1+STAG) - STAG*i/M)));
+    const e = easeIO(ti);
+    const bx = src[i].x+(dst[i].x-src[i].x)*e;
+    const by = src[i].y+(dst[i].y-src[i].y)*e;
+    // 微风般的呼吸摆动（沿法线）
+    const nb = cur[(i+2)%M], pb = cur[(i-2+M)%M];
+    let nx = -(nb.y-pb.y), ny = nb.x-pb.x;
+    const nl = Math.hypot(nx,ny)||1; nx/=nl; ny/=nl;
+    const w = Math.sin(i*0.13+T*0.0013)*0.6 + Math.sin(i*0.31-T*0.0008)*0.4;
+    cur[i] = {x:bx+nx*(w*wob+pluckOff[i]), y:by+ny*(w*wob+pluckOff[i])};
+  }
+
+  // 自动哼唱：停驻时随机轻拨（音已解锁时）
+  if(audioReady && playing && morphT>=1 && T>nextHum){
+    if(arcs.length){
+      humIdx = (humIdx + (Math.random()<0.5?1:arcs.length-1)) % arcs.length;
+      pluckArc(arcs[humIdx], 0.15);
+    }
+    nextHum = T + 800 + Math.random()*1100;
+  }
+
+  // 摄像头挥手拨弦
+  if(camOn) camPluck();
+
+  // 手指淡入淡出
+  fingers = fingers.filter(f=>!(f.dying && f.alpha<=0));
+  for(const f of fingers) f.alpha = Math.max(0, Math.min(1, f.alpha + (f.dying?-1:1)*dt/380));
+
+  if(++crossTick%6===0 && morphT>0.98) crossings = findCrossings();
+  if(morphT<0.98) crossings = [];
+
+  draw();
+
+  // 自动播放
+  if(playing && morphT>=1){
+    holdMs += dt;
+    if(holdMs > 4300){ holdMs = 0; gotoFigure(figIdx+1); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- 绘制 ---------------- */
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,cw,ch);
+  ctx.setTransform(dpr*S,0,0,dpr*S,dpr*OX,dpr*OY);
+  ctx.lineCap = ctx.lineJoin = 'round';
+
+  // 绳路径
+  const path = new Path2D();
+  const mid = (a,b)=>({x:(a.x+b.x)/2, y:(a.y+b.y)/2});
+  let m0 = mid(cur[M-1], cur[0]);
+  path.moveTo(m0.x, m0.y);
+  for(let i=0;i<M;i++){
+    const p = cur[i], mm = mid(p, cur[(i+1)%M]);
+    path.quadraticCurveTo(p.x, p.y, mm.x, mm.y);
+  }
+  path.closePath();
+
+  // 影
+  ctx.save();
+  ctx.translate(2.5,4);
+  ctx.strokeStyle = 'rgba(60,30,12,.16)';
+  ctx.lineWidth = 7;
+  ctx.stroke(path);
+  ctx.restore();
+  // 主体
+  ctx.strokeStyle = '#b8301c';
+  ctx.lineWidth = 6;
+  ctx.stroke(path);
+  // 捻线纹理
+  ctx.strokeStyle = 'rgba(255,228,205,.42)';
+  ctx.lineWidth = 1.8;
+  ctx.setLineDash([5,7]);
+  ctx.lineDashOffset = T/130;
+  ctx.stroke(path);
+  ctx.setLineDash([]);
+
+  // 正在振动的弦：金色泛光
+  for(const p of plucks){
+    const age = T-p.t0;
+    const glow = Math.exp(-age/300)*0.75;
+    if(glow<0.04) continue;
+    ctx.beginPath();
+    for(let j=0;j<=p.cnt;j+=2){
+      const q = cur[(p.i0+j)%M];
+      j?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);
+    }
+    ctx.strokeStyle = `rgba(226,178,74,${glow})`;
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+  }
+
+  // 摄像头指尖（墨点拖尾）
+  if(camOn){
+    for(const tp of Object.values(camTips)){
+      ctx.beginPath(); ctx.arc(tp.x, tp.y, 6, 0, 7);
+      ctx.fillStyle = 'rgba(42,36,31,.55)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(tp.x, tp.y, 10, 0, 7);
+      ctx.strokeStyle = 'rgba(195,52,31,.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+
+  // 交叉点：金色小绳结
+  for(const c of crossings){
+    ctx.beginPath(); ctx.arc(c.x, c.y, 4.2, 0, 7);
+    ctx.fillStyle = 'rgba(194,146,46,.9)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(c.x, c.y, 1.8, 0, 7);
+    ctx.fillStyle = '#8e1f12'; ctx.fill();
+  }
+
+  // 指位记号（谱面标注，压在绳上）
+  for(const f of fingers) drawAnchor(f);
+  ctx.textBaseline = 'alphabetic';
+}
+
+function drawAnchor(f){
+  const a = f.alpha;
+  let dx=0, dy=0;
+  if(f.side==='left') dx=-1;
+  else if(f.side==='right') dx=1;
+  else if(f.side==='top') dy=-1;
+  else dy=1;
+  // 细虚线引线
+  ctx.strokeStyle = `rgba(42,36,31,${0.3*a})`;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,4]);
+  ctx.beginPath();
+  ctx.moveTo(f.x+dx*15, f.y+dy*15);
+  ctx.lineTo(f.x+dx*50, f.y+dy*50);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // 指位环：绳从环中穿过
+  ctx.beginPath(); ctx.arc(f.x, f.y, 8.5, 0, 7);
+  ctx.strokeStyle = `rgba(42,36,31,${0.8*a})`;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(f.x, f.y, 2.3, 0, 7);
+  ctx.fillStyle = `rgba(195,52,31,${0.85*a})`;
+  ctx.fill();
+  // 标签小字
+  ctx.font = '12.5px "Noto Serif SC",serif';
+  ctx.fillStyle = `rgba(42,36,31,${0.55*a})`;
+  ctx.textAlign = dx<0 ? 'right' : dx>0 ? 'left' : 'center';
+  ctx.textBaseline = dy<0 ? 'bottom' : dy>0 ? 'top' : 'middle';
+  ctx.fillText(f.label, f.x+dx*60, f.y+dy*60);
+}
+
+/* ---------------- 拨弦交互 ---------------- */
+let nextHum = 3000, humIdx = 0;
+
+function toFig(e){
+  const rc = canvas.getBoundingClientRect();
+  return { x:(e.clientX-rc.left-OX)/S, y:(e.clientY-rc.top-OY)/S };
+}
+let lastPtr = null;
+canvas.addEventListener('pointermove', e=>{
+  const p = toFig(e);
+  if(lastPtr && Math.hypot(p.x-lastPtr.x, p.y-lastPtr.y)<2.5){ return; }
+  lastPtr = p;
+  const a = arcNear(p.x, p.y, 14);
+  if(a){ ensureAudio(); pluckArc(a, 0.5); }
+});
+canvas.addEventListener('pointerdown', e=>{
+  ensureAudio();
+  const p = toFig(e);
+  const a = arcNear(p.x, p.y, 24);
+  if(a) pluckArc(a, 0.65);
+});
+document.addEventListener('pointerdown', ensureAudio, {once:false});
+
+/* ---------------- 摄像头挥手拨弦 ---------------- */
+let camOn = false, handsMP = null, camStream = null, sendBusy = false;
+const camTips = {};   // id -> {x,y,px,py}
+
+let toastTimer = 0;
+function toast(msg, ms=2600){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+async function camStart(){
+  toast('正在唤醒摄像头…', 6000);
+  camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user', width:{ideal:960}, height:{ideal:540}}});
+  const v = $('camView');
+  v.srcObject = camStream;
+  await v.play();
+  v.classList.add('on');
+  if(!handsMP){
+    handsMP = new Hands({locateFile: f=>`vendor/hands/${f}`});
+    // 拨弦不需要高精度，用轻量模型换流畅
+    handsMP.setOptions({maxNumHands:2, modelComplexity:0, minDetectionConfidence:0.5, minTrackingConfidence:0.5});
+    handsMP.onResults(res=>{
+      const seen = new Set();
+      if(res.multiHandLandmarks){
+        res.multiHandLandmarks.forEach((lms,h)=>{
+          for(const ti of [4,8,12,16,20]){
+            const id = h+'-'+ti;
+            const fx = (1-lms[ti].x)*1000, fy = lms[ti].y*600;
+            const tp = camTips[id];
+            if(tp){ tp.px=tp.x; tp.py=tp.y; tp.x=tp.x+(fx-tp.x)*0.55; tp.y=tp.y+(fy-tp.y)*0.55; }
+            else camTips[id] = {x:fx, y:fy, px:fx, py:fy};
+            seen.add(id);
+          }
+        });
+      }
+      for(const id of Object.keys(camTips)) if(!seen.has(id)) delete camTips[id];
+    });
+    await handsMP.initialize();
+  }
+  (async function pump(){
+    if(!camOn) return;
+    if(v.readyState>=2 && !sendBusy){
+      sendBusy = true;
+      try{ await handsMP.send({image:v}); }catch(e){}
+      sendBusy = false;
+    }
+    requestAnimationFrame(pump);
+  })();
+  ensureAudio();
+  toast('挥手扫过红绳，即可拨弦', 3200);
+}
+function camStop(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream = null; }
+  $('camView').classList.remove('on');
+  for(const id of Object.keys(camTips)) delete camTips[id];
+}
+function camPluck(){
+  for(const tp of Object.values(camTips)){
+    const sp = Math.hypot(tp.x-tp.px, tp.y-tp.py);
+    if(sp<2) continue;
+    const a = arcNear(tp.x, tp.y, 17);
+    if(a) pluckArc(a, Math.min(0.85, 0.3+sp/50));
+  }
+}
+$('camBtn').addEventListener('click', async function(){
+  if(camOn){ camOn = false; camStop(); this.textContent = '◈ 挥手拨弦'; return; }
+  try{
+    camOn = true;
+    await camStart();
+    this.textContent = '◈ 关闭摄像头';
+  }catch(err){
+    camOn = false; camStop();
+    toast('摄像头不可用：'+(err.message||err), 3600);
+  }
+});
+
+/* ---------------- 控制 ---------------- */
+let playing = true, holdMs = 0;
+
+const dots = $('dots');
+FIGURES.forEach((_,k)=>{
+  const d = document.createElement('i');
+  if(k===0) d.classList.add('on');
+  d.addEventListener('click', ()=>{ userNav(k); });
+  dots.appendChild(d);
+});
+
+function userNav(i){
+  holdMs = -6000;          // 手动操作后多停一会儿
+  gotoFigure(i);
+}
+$('prevBtn').addEventListener('click', ()=>userNav(figIdx-1));
+$('nextBtn').addEventListener('click', ()=>userNav(figIdx+1));
+$('playBtn').addEventListener('click', function(){
+  playing = !playing;
+  holdMs = 0;
+  this.textContent = playing ? 'II' : '▶';
+  this.classList.toggle('playing', playing);
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') userNav(figIdx+1);
+  if(e.key==='ArrowLeft')  userNav(figIdx-1);
+  if(e.key===' '){ e.preventDefault(); $('playBtn').click(); }
+});
+
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
